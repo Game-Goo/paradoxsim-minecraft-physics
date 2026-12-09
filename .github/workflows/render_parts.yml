@@ -1,0 +1,51 @@
+name: Render Minecraft Physics Parts
+
+on:
+  workflow_dispatch:
+    inputs:
+      lang:
+        description: "Language (en or vi)"
+        required: true
+        default: "en"
+      fps:
+        description: "FPS (30 or 60)"
+        required: true
+        default: "30"
+      aa:
+        description: "Supersampling AA (1.0 fast or 1.5 crisp)"
+        required: true
+        default: "1.0"
+
+jobs:
+  render-part:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install system deps & Python packages
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg libsdl2-2.0-0 libsdl2-ttf-2.0-0
+          pip install -r requirements.txt
+
+      - name: Render Part ${{ matrix.part }}
+        env:
+          SDL_VIDEODRIVER: dummy
+          SDL_AUDIODRIVER: dummy
+        run: |
+          python render_all.py --part ${{ matrix.part }} --lang ${{ github.event.inputs.lang }} --fps ${{ github.event.inputs.fps }} --aa ${{ github.event.inputs.aa }}
+
+      - name: Upload Part ${{ matrix.part }} Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: minecraft-part-${{ matrix.part }}-${{ github.event.inputs.lang }}
+          path: mc_rendered_parts/mc_${{ github.event.inputs.lang }}_p${{ matrix.part }}.mp4
