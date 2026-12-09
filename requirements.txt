@@ -1,0 +1,4 @@
+pygame-ce>=2.5.0
+moviepy>=2.0.0
+edge-tts>=6.1.12
+numpy>=1.26.0
